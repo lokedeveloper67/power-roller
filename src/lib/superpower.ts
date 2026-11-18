@@ -80,7 +80,7 @@ const POOLS: Record<Rarity, Pool> = {
   },
 };
 
-const pick = <T,>(arr: T[], rand: () => number): T => arr[Math.floor(rand() * arr.length)];
+const pick = <T,>(arr: T[], rand: () => number): T => arr[Math.floor(rand() * arr.length)] as T;
 
 export function rollRarity(rand: () => number = Math.random): Rarity {
   const total = Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0);
@@ -99,7 +99,7 @@ export function generateSuperpower(rand: () => number = Math.random): Superpower
   const i = Math.floor(rand() * pool.nouns.length);
   return {
     rarity,
-    name: `${pick(pool.adjectives, rand)} ${pool.nouns[i]}`,
-    description: pool.effects[i],
+    name: `${pick(pool.adjectives, rand)} ${pool.nouns[i] ?? ""}`,
+    description: pool.effects[i] ?? "",
   };
 }
