@@ -62,6 +62,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-rarity-common: var(--rarity-common);
+  --color-rarity-rare: var(--rarity-rare);
+  --color-rarity-legendary: var(--rarity-legendary);
+  --color-rarity-mythic: var(--rarity-mythic);
+  --color-power: var(--power);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -98,6 +103,11 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  --rarity-common: oklch(0.6 0.19 255);
+  --rarity-rare: oklch(0.68 0.22 350);
+  --rarity-legendary: oklch(0.78 0.16 80);
+  --rarity-mythic: oklch(0.58 0.24 27);
+  --power: oklch(0.6 0.24 27);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.129 0.042 264.695);
   --sidebar-primary: oklch(0.208 0.042 265.755);
@@ -151,5 +161,30 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+@layer components {
+  .power-button {
+    width: 9rem;
+    height: 9rem;
+    border-radius: 9999px;
+    background: var(--power);
+    box-shadow: 0 10px 0 oklch(0.42 0.2 27), 0 18px 30px oklch(0.6 0.24 27 / 35%);
+    transition: transform 120ms ease, box-shadow 120ms ease, opacity 200ms ease;
+    cursor: pointer;
+  }
+  .power-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .power-button:active:not(:disabled) {
+    transform: translateY(8px);
+    box-shadow: 0 2px 0 oklch(0.42 0.2 27), 0 6px 12px oklch(0.6 0.24 27 / 30%);
+  }
+  .power-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+    transform: translateY(8px);
+    box-shadow: 0 2px 0 oklch(0.42 0.2 27);
   }
 }
