@@ -188,3 +188,20 @@
     box-shadow: 0 2px 0 oklch(0.42 0.2 27);
   }
 }
+
+@layer components {
+  .menu-button {
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.25rem;
+    text-align: center;
+    font-weight: 500;
+    color: var(--foreground);
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+  .menu-button:hover {
+    border-color: var(--power);
+    color: var(--power);
+  }
+}

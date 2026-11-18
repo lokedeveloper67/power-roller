@@ -17,3 +17,16 @@ describe("superpower rarity", () => {
     }
   });
 });
+
+import { JJK_POWERS, MHA_POWERS, makeListGenerator } from "./anime-powers";
+describe("anime modes", () => {
+  it("jjk mythic roll gives a mythic jjk power", () => {
+    const p = makeListGenerator(JJK_POWERS)(() => 0.999);
+    expect(p.rarity).toBe("mythic");
+    expect(JJK_POWERS.mythic.map((e) => e[0])).toContain(p.name);
+  });
+  it("mha common roll gives a common mha quirk", () => {
+    const p = makeListGenerator(MHA_POWERS)(() => 0);
+    expect(MHA_POWERS.common.map((e) => e[0])).toContain(p.name);
+  });
+});

@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as JjkRouteImport } from './routes/jjk'
+import { Route as MhaRouteImport } from './routes/mha'
+import { Route as RandomRouteImport } from './routes/random'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JjkRoute = JjkRouteImport.update({
+  id: '/jjk',
+  path: '/jjk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MhaRoute = MhaRouteImport.update({
+  id: '/mha',
+  path: '/mha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RandomRoute = RandomRouteImport.update({
+  id: '/random',
+  path: '/random',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/jjk': typeof JjkRoute
+  '/mha': typeof MhaRoute
+  '/random': typeof RandomRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/jjk': typeof JjkRoute
+  '/mha': typeof MhaRoute
+  '/random': typeof RandomRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/jjk': typeof JjkRoute
+  '/mha': typeof MhaRoute
+  '/random': typeof RandomRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/jjk' | '/mha' | '/random'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/jjk' | '/mha' | '/random'
+  id: '__root__' | '/' | '/jjk' | '/mha' | '/random'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  JjkRoute: typeof JjkRoute
+  MhaRoute: typeof MhaRoute
+  RandomRoute: typeof RandomRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jjk': {
+      id: '/jjk'
+      path: '/jjk'
+      fullPath: '/jjk'
+      preLoaderRoute: typeof JjkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mha': {
+      id: '/mha'
+      path: '/mha'
+      fullPath: '/mha'
+      preLoaderRoute: typeof MhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/random': {
+      id: '/random'
+      path: '/random'
+      fullPath: '/random'
+      preLoaderRoute: typeof RandomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  JjkRoute: JjkRoute,
+  MhaRoute: MhaRoute,
+  RandomRoute: RandomRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
