@@ -18,6 +18,8 @@ export interface Superpower {
   rarity: Rarity;
   name: string;
   description: string;
+  /** Stable id for the collection book (base power name, without random adjective). */
+  key: string;
 }
 
 type Pool = { adjectives: string[]; powers: [name: string, effect: string][] };
@@ -127,5 +129,13 @@ export function generateSuperpower(rand: () => number = Math.random): Superpower
   const rarity = rollRarity(rand);
   const pool = POOLS[rarity];
   const [noun, effect] = pick(pool.powers, rand);
-  return { rarity, name: `${pick(pool.adjectives, rand)} ${noun}`, description: effect };
+  return { rarity, name: `${pick(pool.adjectives, rand)} ${noun}`, description: effect, key: noun };
 }
+
+/** Base powers per rarity (without adjectives), used by the collection book. */
+export const RANDOM_BASE_POWERS: Record<Rarity, [name: string, effect: string][]> = {
+  common: POOLS.common.powers,
+  rare: POOLS.rare.powers,
+  legendary: POOLS.legendary.powers,
+  mythic: POOLS.mythic.powers,
+};

@@ -30,6 +30,9 @@ function Menu() {
             {m.label}
           </Link>
         ))}
+        <Link to="/book" className="menu-button menu-button-book">
+          📖 Book
+        </Link>
       </nav>
     </main>
   );

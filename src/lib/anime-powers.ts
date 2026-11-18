@@ -154,6 +154,6 @@ export function makeListGenerator(list: PowerList) {
     const rarity = rollRarity(rand);
     const pool = list[rarity];
     const [name, description] = pool[Math.floor(rand() * pool.length)] ?? ["", ""];
-    return { rarity, name, description };
+    return { rarity, name, description, key: name };
   };
 }

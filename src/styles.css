@@ -205,3 +205,36 @@
     color: var(--power);
   }
 }
+
+@layer components {
+  .menu-button-book {
+    margin-top: 0.75rem;
+    background: var(--muted);
+  }
+  .book-tab {
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0.4rem 1rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+  .book-tab:hover {
+    color: var(--foreground);
+  }
+  .book-tab-active {
+    border-color: var(--power);
+    color: var(--power);
+  }
+  .book-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    text-align: left;
+  }
+  .book-card-locked {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    opacity: 0.6;
+  }
+}

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { RARITY_LABEL, type Superpower } from "@/lib/superpower";
+import { addToCollection, type Mode } from "@/lib/collection";
 
 const RARITY_CLASS: Record<Superpower["rarity"], string> = {
   common: "text-rarity-common",
@@ -9,7 +10,7 @@ const RARITY_CLASS: Record<Superpower["rarity"], string> = {
   mythic: "text-rarity-mythic",
 };
 
-export function PowerRoller({ generate, label }: { generate: () => Superpower; label: string }) {
+export function PowerRoller({ generate, label, mode }: { generate: () => Superpower; label: string; mode: Mode }) {
   const [power, setPower] = useState<Superpower | null>(null);
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center gap-12 bg-background px-6 text-center">
@@ -19,7 +20,12 @@ export function PowerRoller({ generate, label }: { generate: () => Superpower; l
       <p className="absolute top-6 text-xs uppercase tracking-[0.3em] text-muted-foreground">{label}</p>
       <button
         type="button"
-        onClick={() => !power && setPower(generate())}
+        onClick={() => {
+          if (power) return;
+          const p = generate();
+          addToCollection(mode, p.key);
+          setPower(p);
+        }}
         disabled={!!power}
         aria-label="Get a superpower"
         className="power-button"

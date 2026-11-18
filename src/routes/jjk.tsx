@@ -14,5 +14,5 @@ export const Route = createFileRoute("/jjk")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PowerRoller generate={() => gen()} label="Jujutsu Kaisen" />,
+  component: () => <PowerRoller generate={() => gen()} mode="jjk" label="Jujutsu Kaisen" />,
 });

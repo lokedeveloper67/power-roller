@@ -14,5 +14,5 @@ export const Route = createFileRoute("/mha")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PowerRoller generate={() => gen()} label="My Hero Academia" />,
+  component: () => <PowerRoller generate={() => gen()} mode="mha" label="My Hero Academia" />,
 });
