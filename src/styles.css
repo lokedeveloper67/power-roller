@@ -251,7 +251,6 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 2px solid var(--border);
     border-radius: calc(var(--radius) * 2);
     background: var(--background);
     padding: 2rem 1.5rem;
@@ -264,16 +263,14 @@
     filter: blur(0.4px);
   }
 
-  /* Common: gray border, simple pop */
+  /* Common: simple pop, no outline */
   .aura-common {
-    border-color: oklch(0.82 0.01 260);
     animation: slot-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   /* Rare: blue glow, subtle pulse */
   .aura-rare {
     --glow: var(--rarity-rare);
-    border-color: var(--glow);
     animation:
       slot-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
       slot-glow 2.4s ease-in-out 450ms infinite;
@@ -282,7 +279,6 @@
   /* Epic: purple glow + floating particles */
   .aura-legendary {
     --glow: var(--rarity-legendary);
-    border-color: var(--glow);
     overflow: hidden;
     animation:
       slot-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -303,15 +299,10 @@
   /* Mythic: rainbow/gold aura, shake, confetti */
   .aura-mythic {
     --glow: var(--rarity-mythic);
-    border-color: transparent;
-    background:
-      linear-gradient(var(--background), var(--background)) padding-box,
-      var(--rainbow) border-box;
-    background-size: 100% 100%, 300% 100%;
+    background: var(--background);
     animation:
       slot-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      slot-glow 1.4s ease-in-out 600ms infinite,
-      rainbow-shift 3s linear infinite;
+      slot-glow 1.4s ease-in-out 600ms infinite;
   }
   .text-mythic-rainbow {
     background: var(--rainbow);
