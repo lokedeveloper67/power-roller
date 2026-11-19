@@ -10,7 +10,7 @@ export const RARITY_WEIGHTS: Record<Rarity, number> = {
 export const RARITY_LABEL: Record<Rarity, string> = {
   common: "Common",
   rare: "Rare",
-  legendary: "Legendary",
+  legendary: "Epic",
   mythic: "Mythic",
 };
 

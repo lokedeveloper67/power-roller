@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Sound effects are synthesized at runtime with the Web Audio API (`src/lib/sound.ts`), not audio files — keeps the app asset-free and lets pitch follow the spin speed.
+- Collection book progress lives in browser localStorage (`src/lib/collection.ts`) — the app has no accounts or backend.

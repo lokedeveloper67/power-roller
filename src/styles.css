@@ -103,10 +103,11 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --rarity-common: oklch(0.6 0.19 255);
-  --rarity-rare: oklch(0.68 0.22 350);
-  --rarity-legendary: oklch(0.78 0.16 80);
-  --rarity-mythic: oklch(0.58 0.24 27);
+  --rarity-common: oklch(0.55 0.015 260);
+  --rarity-rare: oklch(0.6 0.19 255);
+  --rarity-legendary: oklch(0.56 0.24 300);
+  --rarity-mythic: oklch(0.74 0.16 78);
+  --rainbow: linear-gradient(90deg, oklch(0.65 0.24 27), oklch(0.8 0.17 80), oklch(0.72 0.2 145), oklch(0.62 0.19 255), oklch(0.56 0.24 300), oklch(0.65 0.24 27));
   --power: oklch(0.6 0.24 27);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.129 0.042 264.695);
@@ -242,6 +243,7 @@
 @layer components {
   .slot-box {
     --glow: var(--border);
+    position: relative;
     display: flex;
     min-height: 13rem;
     width: 100%;
@@ -251,22 +253,109 @@
     justify-content: center;
     border: 2px solid var(--border);
     border-radius: calc(var(--radius) * 2);
+    background: var(--background);
     padding: 2rem 1.5rem;
-    overflow: hidden;
+  }
+  .slot-content {
+    position: relative;
+    z-index: 1;
   }
   .slot-blur {
     filter: blur(0.4px);
   }
-  .slot-glow-common { --glow: var(--rarity-common); }
-  .slot-glow-rare { --glow: var(--rarity-rare); }
-  .slot-glow-legendary { --glow: var(--rarity-legendary); }
-  .slot-glow-mythic { --glow: var(--rarity-mythic); }
-  .slot-landed {
+
+  /* Common: gray border, simple pop */
+  .aura-common {
+    border-color: oklch(0.82 0.01 260);
+    animation: slot-pop 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Rare: blue glow, subtle pulse */
+  .aura-rare {
+    --glow: var(--rarity-rare);
     border-color: var(--glow);
     animation:
       slot-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
       slot-glow 2.4s ease-in-out 450ms infinite;
-    box-shadow: 0 0 28px color-mix(in oklch, var(--glow) 45%, transparent);
+  }
+
+  /* Epic: purple glow + floating particles */
+  .aura-legendary {
+    --glow: var(--rarity-legendary);
+    border-color: var(--glow);
+    overflow: hidden;
+    animation:
+      slot-pop 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      slot-glow 1.8s ease-in-out 500ms infinite;
+  }
+  .particle {
+    position: absolute;
+    bottom: -10px;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 9999px;
+    background: var(--rarity-legendary);
+    opacity: 0;
+    animation: particle-rise var(--dur) ease-in var(--delay) infinite;
+  }
+
+  /* Mythic: rainbow/gold aura, shake, confetti */
+  .aura-mythic {
+    --glow: var(--rarity-mythic);
+    border-color: transparent;
+    background:
+      linear-gradient(var(--background), var(--background)) padding-box,
+      var(--rainbow) border-box;
+    background-size: 100% 100%, 300% 100%;
+    animation:
+      slot-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      slot-glow 1.4s ease-in-out 600ms infinite,
+      rainbow-shift 3s linear infinite;
+  }
+  .text-mythic-rainbow {
+    background: var(--rainbow);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rainbow-shift 3s linear infinite;
+  }
+  .screen-shake {
+    animation: screen-shake 550ms ease-in-out;
+  }
+  .confetti-layer {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .confetti {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 14px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confetti-burst 1.8s cubic-bezier(0.15, 0.7, 0.4, 1) var(--delay) forwards;
+  }
+  .confetti-0 { background: var(--rarity-mythic); }
+  .confetti-1 { background: var(--rarity-rare); }
+  .confetti-2 { background: var(--rarity-legendary); }
+  .confetti-3 { background: var(--power); }
+  .confetti-4 { background: oklch(0.72 0.2 145); }
+
+  .sound-toggle {
+    position: absolute;
+    right: 1.5rem;
+    top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  .sound-toggle:hover {
+    color: var(--foreground);
   }
 }
 
@@ -277,6 +366,39 @@
 }
 
 @keyframes slot-glow {
-  0%, 100% { box-shadow: 0 0 18px color-mix(in oklch, var(--glow) 35%, transparent); }
-  50% { box-shadow: 0 0 42px color-mix(in oklch, var(--glow) 65%, transparent); }
+  0%, 100% { box-shadow: 0 0 16px color-mix(in oklch, var(--glow) 30%, transparent); }
+  50% { box-shadow: 0 0 44px color-mix(in oklch, var(--glow) 65%, transparent); }
+}
+
+@keyframes rainbow-shift {
+  from { background-position: 0% 0%, 0% 0%; }
+  to { background-position: 0% 0%, 300% 0%; }
+}
+
+@keyframes particle-rise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 0.8; }
+  100% { transform: translateY(-15rem) scale(0.3); opacity: 0; }
+}
+
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 4px); }
+  30% { transform: translate(7px, -5px); }
+  45% { transform: translate(-6px, -3px); }
+  60% { transform: translate(5px, 4px); }
+  75% { transform: translate(-3px, 2px); }
+}
+
+@keyframes confetti-burst {
+  0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; }
+  70% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-shake, .particle, .confetti { animation: none; }
 }

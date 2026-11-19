@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { RARITY_LABEL, type Superpower } from "@/lib/superpower";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { RARITY_LABEL, RARITY_WEIGHTS, type Rarity, type Superpower } from "@/lib/superpower";
 import { addToCollection, type Mode } from "@/lib/collection";
 import { spinSchedule } from "@/lib/spin";
+import { isMuted, playTick, playWin, setMuted } from "@/lib/sound";
 
-const RARITY_CLASS: Record<Superpower["rarity"], string> = {
+const RARITY_CLASS: Record<Rarity, string> = {
   common: "text-rarity-common",
   rare: "text-rarity-rare",
   legendary: "text-rarity-legendary",
@@ -13,40 +14,101 @@ const RARITY_CLASS: Record<Superpower["rarity"], string> = {
 
 type Phase = "idle" | "spinning" | "landed";
 
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+function makeParticles() {
+  return Array.from({ length: 22 }, () => ({
+    "--x": `${rand(0, 100)}%`,
+    "--size": `${rand(3, 8)}px`,
+    "--dur": `${rand(1.8, 3.4)}s`,
+    "--delay": `${rand(0, 2.5)}s`,
+  })) as CSSProperties[];
+}
+
+function makeConfetti() {
+  return Array.from({ length: 90 }, () => {
+    const angle = rand(0, Math.PI * 2);
+    const dist = rand(180, 620);
+    return {
+      "--dx": `${Math.cos(angle) * dist}px`,
+      "--dy": `${Math.sin(angle) * dist + rand(80, 260)}px`,
+      "--rot": `${rand(-720, 720)}deg`,
+      "--delay": `${rand(0, 0.15)}s`,
+    } as CSSProperties;
+  });
+}
+
 export function PowerRoller({ generate, label, mode }: { generate: () => Superpower; label: string; mode: Mode }) {
   const [shown, setShown] = useState<Superpower | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
+  const [shake, setShake] = useState(false);
+  const [particles, setParticles] = useState<CSSProperties[]>([]);
+  const [confetti, setConfetti] = useState<CSSProperties[]>([]);
+  const [muted, setMutedState] = useState(false);
   const timers = useRef<number[]>([]);
 
+  useEffect(() => setMutedState(isMuted()), []);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
   const spin = () => {
     if (phase === "spinning") return;
     setPhase("spinning");
+    setConfetti([]);
+    setParticles([]);
     const final = generate();
+    const delays = spinSchedule();
     let elapsed = 0;
-    for (const delay of spinSchedule()) {
+    delays.forEach((delay, i) => {
       elapsed += delay;
-      timers.current.push(window.setTimeout(() => setShown(generate()), elapsed));
-    }
-    timers.current.push(
-      window.setTimeout(() => {
-        addToCollection(mode, final.key);
-        setShown(final);
-        setPhase("landed");
-        timers.current = [];
-      }, elapsed + 250),
-    );
+      later(() => {
+        setShown(generate());
+        playTick(i / delays.length);
+      }, elapsed);
+    });
+    later(() => {
+      addToCollection(mode, final.key);
+      setShown(final);
+      setPhase("landed");
+      playWin(final.rarity);
+      if (final.rarity === "legendary") setParticles(makeParticles());
+      if (final.rarity === "mythic") {
+        // Let the power-up riser play, then shake + confetti on the drop.
+        later(() => {
+          setShake(true);
+          setConfetti(makeConfetti());
+          later(() => setShake(false), 600);
+          later(() => setConfetti([]), 2200);
+        }, 450);
+      }
+      timers.current = [];
+    }, elapsed + 250);
   };
 
-  const landed = phase === "landed" && shown;
+  const landed = phase === "landed" && shown ? shown : null;
+  const nameClass =
+    landed?.rarity === "mythic" ? "text-mythic-rainbow" : shown ? RARITY_CLASS[shown.rarity] : "";
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center gap-12 bg-background px-6 text-center">
+    <main
+      className={`relative flex min-h-screen flex-col items-center justify-center gap-12 overflow-hidden bg-background px-6 text-center ${shake ? "screen-shake" : ""}`}
+    >
       <Link to="/" className="absolute left-6 top-6 text-sm text-muted-foreground hover:text-foreground">
         ← Menu
       </Link>
       <p className="absolute top-6 text-xs uppercase tracking-[0.3em] text-muted-foreground">{label}</p>
+      <button
+        type="button"
+        className="sound-toggle"
+        onClick={() => {
+          setMuted(!muted);
+          setMutedState(!muted);
+        }}
+      >
+        {muted ? "🔇 Sound off" : "🔊 Sound on"}
+      </button>
+
       <button
         type="button"
         onClick={spin}
@@ -54,29 +116,44 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
         aria-label="Get a superpower"
         className="power-button"
       />
+
       <div
-        key={landed ? `landed-${shown.key}` : "slot"}
-        className={`slot-box ${landed ? `slot-landed slot-glow-${shown.rarity}` : ""}`}
+        key={landed ? `landed-${landed.key}-${landed.name}` : "slot"}
+        className={`slot-box ${landed ? `aura-${landed.rarity}` : ""}`}
         aria-live="polite"
       >
-        {shown ? (
-          <>
-            <p className={`text-sm font-semibold uppercase tracking-[0.25em] ${RARITY_CLASS[shown.rarity]}`}>
-              {RARITY_LABEL[shown.rarity]}
-            </p>
-            <h1
-              className={`mt-2 text-4xl font-bold tracking-tight sm:text-5xl ${RARITY_CLASS[shown.rarity]} ${phase === "spinning" ? "slot-blur" : ""}`}
-            >
-              {shown.name}
-            </h1>
-            <p className={`mt-4 text-lg text-muted-foreground ${phase === "spinning" ? "invisible" : ""}`}>
-              {shown.description}
-            </p>
-          </>
-        ) : (
-          <p className="text-5xl font-bold text-muted-foreground">?</p>
-        )}
+        {particles.map((style, i) => (
+          <span key={i} className="particle" style={style} />
+        ))}
+        <div className="slot-content">
+          {shown ? (
+            <>
+              <p className={`text-sm font-semibold uppercase tracking-[0.25em] ${RARITY_CLASS[shown.rarity]}`}>
+                {RARITY_LABEL[shown.rarity]}
+                {landed && <span className="ml-2 opacity-70">· {RARITY_WEIGHTS[landed.rarity]}% drop rate</span>}
+              </p>
+              <h1
+                className={`mt-2 text-4xl font-bold tracking-tight sm:text-5xl ${nameClass} ${phase === "spinning" ? "slot-blur" : ""}`}
+              >
+                {shown.name}
+              </h1>
+              <p className={`mt-4 text-lg text-muted-foreground ${phase === "spinning" ? "invisible" : ""}`}>
+                {shown.description}
+              </p>
+            </>
+          ) : (
+            <p className="text-5xl font-bold text-muted-foreground">?</p>
+          )}
+        </div>
       </div>
+
+      {confetti.length > 0 && (
+        <div className="confetti-layer" aria-hidden>
+          {confetti.map((style, i) => (
+            <span key={i} className={`confetti confetti-${i % 5}`} style={style} />
+          ))}
+        </div>
+      )}
     </main>
   );
 }
