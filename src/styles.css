@@ -238,3 +238,45 @@
     opacity: 0.6;
   }
 }
+
+@layer components {
+  .slot-box {
+    --glow: var(--border);
+    display: flex;
+    min-height: 13rem;
+    width: 100%;
+    max-width: 40rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border);
+    border-radius: calc(var(--radius) * 2);
+    padding: 2rem 1.5rem;
+    overflow: hidden;
+  }
+  .slot-blur {
+    filter: blur(0.4px);
+  }
+  .slot-glow-common { --glow: var(--rarity-common); }
+  .slot-glow-rare { --glow: var(--rarity-rare); }
+  .slot-glow-legendary { --glow: var(--rarity-legendary); }
+  .slot-glow-mythic { --glow: var(--rarity-mythic); }
+  .slot-landed {
+    border-color: var(--glow);
+    animation:
+      slot-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      slot-glow 2.4s ease-in-out 450ms infinite;
+    box-shadow: 0 0 28px color-mix(in oklch, var(--glow) 45%, transparent);
+  }
+}
+
+@keyframes slot-pop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes slot-glow {
+  0%, 100% { box-shadow: 0 0 18px color-mix(in oklch, var(--glow) 35%, transparent); }
+  50% { box-shadow: 0 0 42px color-mix(in oklch, var(--glow) 65%, transparent); }
+}
