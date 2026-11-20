@@ -10,6 +10,7 @@ const RARITY_CLASS: Record<Rarity, string> = {
   rare: "text-rarity-rare",
   legendary: "text-rarity-legendary",
   mythic: "text-rarity-mythic",
+  secret: "text-rarity-secret",
 };
 
 type Phase = "idle" | "spinning" | "landed";
@@ -44,6 +45,7 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
   const [shake, setShake] = useState(false);
   const [particles, setParticles] = useState<CSSProperties[]>([]);
   const [confetti, setConfetti] = useState<CSSProperties[]>([]);
+  const [blackout, setBlackout] = useState(false);
   const [muted, setMutedState] = useState(false);
   const timers = useRef<number[]>([]);
 
@@ -57,6 +59,7 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
     setPhase("spinning");
     setConfetti([]);
     setParticles([]);
+    setBlackout(false);
     const final = generate();
     const delays = spinSchedule();
     let elapsed = 0;
@@ -82,13 +85,30 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
           later(() => setConfetti([]), 2200);
         }, 450);
       }
+      if (final.rarity === "secret") {
+        // Lights go out, heartbeat plays, then the slam: shake + dark confetti.
+        setBlackout(true);
+        later(() => {
+          setShake(true);
+          setConfetti(makeConfetti());
+          later(() => setShake(false), 600);
+          later(() => setConfetti([]), 2200);
+        }, 900);
+        later(() => setBlackout(false), 1700);
+      }
       timers.current = [];
     }, elapsed + 250);
   };
 
   const landed = phase === "landed" && shown ? shown : null;
   const nameClass =
-    landed?.rarity === "mythic" ? "text-mythic-rainbow" : shown ? RARITY_CLASS[shown.rarity] : "";
+    landed?.rarity === "mythic"
+      ? "text-mythic-rainbow"
+      : landed?.rarity === "secret"
+        ? "text-secret-glitch"
+        : shown
+          ? RARITY_CLASS[shown.rarity]
+          : "";
 
   return (
     <main
@@ -147,10 +167,12 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
         </div>
       </div>
 
+      {blackout && <div className="secret-blackout" aria-hidden />}
+
       {confetti.length > 0 && (
         <div className="confetti-layer" aria-hidden>
           {confetti.map((style, i) => (
-            <span key={i} className={`confetti confetti-${i % 5}`} style={style} />
+            <span key={i} className={`confetti ${landed?.rarity === "secret" ? `confetti-secret-${i % 2}` : `confetti-${i % 5}`}`} style={style} />
           ))}
         </div>
       )}

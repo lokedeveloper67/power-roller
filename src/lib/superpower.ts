@@ -1,10 +1,11 @@
-export type Rarity = "common" | "rare" | "legendary" | "mythic";
+export type Rarity = "common" | "rare" | "legendary" | "mythic" | "secret";
 
 export const RARITY_WEIGHTS: Record<Rarity, number> = {
-  common: 60,
+  common: 59.5,
   rare: 28,
   legendary: 10,
   mythic: 2,
+  secret: 0.5,
 };
 
 export const RARITY_LABEL: Record<Rarity, string> = {
@@ -12,6 +13,7 @@ export const RARITY_LABEL: Record<Rarity, string> = {
   rare: "Rare",
   legendary: "Epic",
   mythic: "Mythic",
+  secret: "Secret",
 };
 
 export interface Superpower {
@@ -147,6 +149,18 @@ const POOLS: Record<Rarity, Pool> = {
       ["Absolute Luck", "Everything always goes your way, forever."],
     ],
   },
+  secret: {
+    adjectives: ["Forbidden", "Redacted", "Glitched", "Unknown", "Null", "Hidden"],
+    powers: [
+      ["Developer Mode", "You can open the settings of reality and change any value."],
+      ["The Red Button", "You decide which powers everyone else gets."],
+      ["Plot Armor", "Nothing can defeat you until the story is over."],
+      ["Fourth Wall Break", "You know you're in a story and can talk to the reader."],
+      ["Author's Pen", "Whatever you write down happens."],
+      ["Infinite Rerolls", "You can swap your power for any other power, any time."],
+      ["Error 404", "You can't be found by anyone or anything, ever."],
+    ],
+  },
 };
 
 const pick = <T,>(arr: T[], rand: () => number): T => arr[Math.floor(rand() * arr.length)] as T;
@@ -174,4 +188,5 @@ export const RANDOM_BASE_POWERS: Record<Rarity, [name: string, effect: string][]
   rare: POOLS.rare.powers,
   legendary: POOLS.legendary.powers,
   mythic: POOLS.mythic.powers,
+  secret: POOLS.secret.powers,
 };

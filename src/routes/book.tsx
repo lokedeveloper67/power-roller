@@ -17,13 +17,14 @@ export const Route = createFileRoute("/book")({
   component: Book,
 });
 
-const RARITIES: Rarity[] = ["common", "rare", "legendary", "mythic"];
-const MODES: Mode[] = ["random", "jjk", "mha"];
+const RARITIES: Rarity[] = ["common", "rare", "legendary", "mythic", "secret"];
+const MODES: Mode[] = ["random", "jjk", "mha", "onepiece"];
 const RARITY_CLASS: Record<Rarity, string> = {
   common: "text-rarity-common",
   rare: "text-rarity-rare",
   legendary: "text-rarity-legendary",
   mythic: "text-rarity-mythic",
+  secret: "text-rarity-secret",
 };
 
 function Book() {

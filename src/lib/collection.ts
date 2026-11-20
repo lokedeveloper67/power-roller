@@ -1,12 +1,13 @@
-import { JJK_POWERS, MHA_POWERS, type PowerList } from "./anime-powers";
+import { JJK_POWERS, MHA_POWERS, ONE_PIECE_POWERS, type PowerList } from "./anime-powers";
 import { RANDOM_BASE_POWERS } from "./superpower";
 
-export type Mode = "random" | "jjk" | "mha";
+export type Mode = "random" | "jjk" | "mha" | "onepiece";
 
 export const MODE_LISTS: Record<Mode, { label: string; list: PowerList }> = {
   random: { label: "Random Powers", list: RANDOM_BASE_POWERS },
   jjk: { label: "Jujutsu Kaisen", list: JJK_POWERS },
   mha: { label: "My Hero Academia", list: MHA_POWERS },
+  onepiece: { label: "One Piece", list: ONE_PIECE_POWERS },
 };
 
 const STORAGE_KEY = "superpower-book-v1";
@@ -14,7 +15,7 @@ const STORAGE_KEY = "superpower-book-v1";
 type Book = Record<Mode, string[]>;
 
 function readBook(): Book {
-  const empty: Book = { random: [], jjk: [], mha: [] };
+  const empty: Book = { random: [], jjk: [], mha: [], onepiece: [] };
   if (typeof window === "undefined") return empty;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);

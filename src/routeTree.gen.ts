@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as JjkRouteImport } from './routes/jjk'
 import { Route as MhaRouteImport } from './routes/mha'
+import { Route as OnepieceRouteImport } from './routes/onepiece'
 import { Route as RandomRouteImport } from './routes/random'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const MhaRoute = MhaRouteImport.update({
   path: '/mha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnepieceRoute = OnepieceRouteImport.update({
+  id: '/onepiece',
+  path: '/onepiece',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RandomRoute = RandomRouteImport.update({
   id: '/random',
   path: '/random',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRoute
   '/jjk': typeof JjkRoute
   '/mha': typeof MhaRoute
+  '/onepiece': typeof OnepieceRoute
   '/random': typeof RandomRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/book': typeof BookRoute
   '/jjk': typeof JjkRoute
   '/mha': typeof MhaRoute
+  '/onepiece': typeof OnepieceRoute
   '/random': typeof RandomRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,15 @@ export interface FileRoutesById {
   '/book': typeof BookRoute
   '/jjk': typeof JjkRoute
   '/mha': typeof MhaRoute
+  '/onepiece': typeof OnepieceRoute
   '/random': typeof RandomRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/book' | '/jjk' | '/mha' | '/random'
+  fullPaths: '/' | '/book' | '/jjk' | '/mha' | '/onepiece' | '/random'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/book' | '/jjk' | '/mha' | '/random'
-  id: '__root__' | '/' | '/book' | '/jjk' | '/mha' | '/random'
+  to: '/' | '/book' | '/jjk' | '/mha' | '/onepiece' | '/random'
+  id: '__root__' | '/' | '/book' | '/jjk' | '/mha' | '/onepiece' | '/random'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +85,7 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRoute
   JjkRoute: typeof JjkRoute
   MhaRoute: typeof MhaRoute
+  OnepieceRoute: typeof OnepieceRoute
   RandomRoute: typeof RandomRoute
 }
 
@@ -109,6 +119,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onepiece': {
+      id: '/onepiece'
+      path: '/onepiece'
+      fullPath: '/onepiece'
+      preLoaderRoute: typeof OnepieceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/random': {
       id: '/random'
       path: '/random'
@@ -124,6 +141,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRoute,
   JjkRoute: JjkRoute,
   MhaRoute: MhaRoute,
+  OnepieceRoute: OnepieceRoute,
   RandomRoute: RandomRoute,
 }
 export const routeTree = rootRouteImport

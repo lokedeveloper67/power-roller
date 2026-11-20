@@ -82,6 +82,15 @@ export function playWin(rarity: Rarity): void {
   } else if (rarity === "legendary") {
     [523, 659, 784, 1047].forEach((f, i) => tone(c, f, t + i * 0.08, 0.9, { type: "triangle", volume: 0.16 }));
     tone(c, 2093, t + 0.32, 1.2, { volume: 0.05 });
+  } else if (rarity === "secret") {
+    // Secret: eerie low drone and heartbeat in the dark, then a dissonant slam.
+    tone(c, 55, t, 1.4, { type: "sawtooth", volume: 0.08, endFreq: 45 });
+    [0, 0.35].forEach((d) => tone(c, 70, t + d, 0.25, { volume: 0.5, endFreq: 35 }));
+    noiseSweep(c, t + 0.4, 0.5);
+    const slam = t + 0.9;
+    tone(c, 120, slam, 2, { volume: 0.6, endFreq: 25 });
+    tone(c, 60, slam, 1.6, { type: "square", volume: 0.12, endFreq: 28 });
+    [466, 494, 740, 988].forEach((f) => tone(c, f, slam, 2.2, { type: "triangle", volume: 0.06 }));
   } else {
     // Mythic: power-up riser, then a heavy bass drop with a bright chord on top.
     noiseSweep(c, t, 0.45);

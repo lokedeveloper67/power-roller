@@ -4,9 +4,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Superpower Button — Pick a Mode" },
-      { name: "description", content: "Choose random, Jujutsu Kaisen or My Hero Academia powers, then press the red button." },
+      { name: "description", content: "Choose random, Jujutsu Kaisen, My Hero Academia or One Piece powers, then press the red button." },
       { property: "og:title", content: "Superpower Button" },
-      { property: "og:description", content: "Choose random, Jujutsu Kaisen or My Hero Academia powers, then press the red button." },
+      { property: "og:description", content: "Choose random, Jujutsu Kaisen, My Hero Academia or One Piece powers, then press the red button." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -18,6 +18,7 @@ const MODES = [
   { to: "/random", label: "Random Powers" },
   { to: "/jjk", label: "Jujutsu Kaisen" },
   { to: "/mha", label: "My Hero Academia" },
+  { to: "/onepiece", label: "One Piece" },
 ] as const;
 
 function Menu() {
