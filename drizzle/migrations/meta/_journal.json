@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795169546058,
+      "tag": "0000_create_player_profiles_and_roll_counter",
+      "breakpoints": true
+    }
+  ]
+}
