@@ -218,6 +218,48 @@
     margin-top: 0.75rem;
     background: var(--muted);
   }
+  .menu-button-board {
+    background: var(--muted);
+  }
+  .auth-submit:disabled {
+    opacity: 0.6;
+  }
+  .auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--muted-foreground);
+  }
+  .auth-field input {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.85rem;
+    font-size: 1rem;
+    color: var(--foreground);
+    background: var(--background);
+    outline: none;
+  }
+  .auth-field input:focus {
+    border-color: var(--power);
+  }
+  .leader-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+  }
+  .leader-row-you {
+    border-color: var(--power);
+  }
+  .leader-rank {
+    width: 2.25rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
   .book-tab {
     border: 1px solid var(--border);
     border-radius: 9999px;

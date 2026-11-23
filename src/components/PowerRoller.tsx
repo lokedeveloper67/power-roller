@@ -4,6 +4,7 @@ import { RARITY_LABEL, RARITY_WEIGHTS, type Rarity, type Superpower } from "@/li
 import { addToCollection, type Mode } from "@/lib/collection";
 import { spinSchedule } from "@/lib/spin";
 import { isMuted, playTick, playWin, setMuted } from "@/lib/sound";
+import { recordRoll, useAuth } from "@/lib/auth";
 
 const RARITY_CLASS: Record<Rarity, string> = {
   common: "text-rarity-common",
@@ -48,6 +49,7 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
   const [blackout, setBlackout] = useState(false);
   const [muted, setMutedState] = useState(false);
   const timers = useRef<number[]>([]);
+  const { user, profile, ready, setRollCount } = useAuth();
 
   useEffect(() => setMutedState(isMuted()), []);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
@@ -72,6 +74,7 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
     });
     later(() => {
       addToCollection(mode, final.key);
+      if (user) void recordRoll().then((count) => count !== null && setRollCount(count));
       setShown(final);
       setPhase("landed");
       playWin(final.rarity);
@@ -166,6 +169,26 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
           )}
         </div>
       </div>
+
+      {ready && (
+        <p className="absolute bottom-6 text-sm text-muted-foreground">
+          {profile ? (
+            <>
+              {profile.username} · {profile.roll_count} rolls ·{" "}
+              <Link to="/leaderboard" className="hover:text-foreground">
+                🏆 Leaderboard
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/auth" className="font-semibold text-power hover:underline">
+                Sign in
+              </Link>{" "}
+              to get on the 🏆 leaderboard
+            </>
+          )}
+        </p>
+      )}
 
       {blackout && <div className="secret-blackout" aria-hidden />}
 
