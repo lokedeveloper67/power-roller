@@ -31,4 +31,6 @@ use the editor.
 
 ## Project rules
 - Sound effects are synthesized at runtime with the Web Audio API (`src/lib/sound.ts`), not audio files — keeps the app asset-free and lets pitch follow the spin speed.
-- Collection book progress lives in browser localStorage (`src/lib/collection.ts`) — the app has no accounts or backend.
+- Collection book progress lives in browser localStorage (`src/lib/collection.ts`) — it stays per-device and works signed out.
+- Leaderboard roll counts live in Lovable Cloud `profiles`, incremented only via the `record_roll()` SQL function (rate-limited, own row) — clients have no write access, so counts can't be faked.
+- Auth state comes from one `AuthProvider` in `src/lib/auth.tsx`, mounted in `__root` — single onAuthStateChange listener.
