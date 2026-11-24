@@ -113,6 +113,11 @@ export const JJK_POWERS: PowerList = {
     ["True Sphere (Yorozu)", "A perfect sphere of liquid metal with infinite mass where it touches."],
     ["Merger (Tengen)", "Fuse every human in Japan into one single being."],
   ],
+  transcendent: [
+    ["Infinity Unbound (Gojo)", "Limitless with no ceiling. You stand beyond every technique, every domain and every limit."],
+    ["King of Curses Unsealed (Sukuna)", "All twenty fingers, Mahoraga's adaptation and a Malevolent Shrine with no barrier, all at once."],
+    ["Black Flash Zone (Yuji Itadori)", "Every single hit lands as a Black Flash, and each one makes you stronger than the last."],
+  ],
 };
 
 export const MHA_POWERS: PowerList = {
@@ -249,6 +254,11 @@ export const MHA_POWERS: PowerList = {
     ["All For One + Decay (Shigaraki Final Form)", "Steal quirks and turn the whole world to dust."],
     ["Bloodcurdle Overload (Vlad King)", "Freeze every living thing in sight just by tasting their blood."],
   ],
+  transcendent: [
+    ["One For All: Every Quirk Awakened (Deku)", "All nine holders' quirks stacked at 100%, with zero strain on your body."],
+    ["Symbol of Peace in His Prime (All Might)", "All Might at his absolute peak. One punch reshapes the sky."],
+    ["Ruler of the Underworld (All For One)", "Every quirk ever stolen, combined in one body that refuses to die."],
+  ],
 };
 
 export const ONE_PIECE_POWERS: PowerList = {
@@ -351,6 +361,11 @@ export const ONE_PIECE_POWERS: PowerList = {
     ["Perennial Youth Operation (Law)", "Give someone eternal life, at the cost of your own."],
     ["Pain Bubble (Kuma)", "Push all the pain and memories out of someone into a bubble."],
     ["Unknown Power (Imu)", "A mystery power that rules the world from the Empty Throne."],
+  ],
+  transcendent: [
+    ["Joy Boy Returns (Luffy)", "The Warrior of Liberation: Nika's power with every kind of Haki fully awakened."],
+    ["The Three Ancient Weapons", "Command Pluton, Poseidon and Uranus, the power to sink and remake the world."],
+    ["The One Piece", "You reached Laugh Tale, claimed the treasure and learned the true history of the world."],
   ],
 };
 

@@ -67,6 +67,7 @@
   --color-rarity-legendary: var(--rarity-legendary);
   --color-rarity-mythic: var(--rarity-mythic);
   --color-rarity-secret: var(--rarity-secret);
+  --font-display: "Cinzel", ui-serif, Georgia, serif;
   --color-power: var(--power);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -113,6 +114,14 @@
   --secret-glow: oklch(0.6 0.25 22);
   --secret-ink: oklch(0.97 0.01 290);
   --secret-cyan: oklch(0.8 0.14 200);
+  --transcendent-void: oklch(0.13 0.06 285);
+  --transcendent-ink: oklch(0.98 0.02 280);
+  --prism-cyan: oklch(0.88 0.13 205);
+  --prism-magenta: oklch(0.72 0.24 330);
+  --prism-gold: oklch(0.9 0.15 90);
+  --prism-mint: oklch(0.88 0.14 165);
+  --prism-violet: oklch(0.7 0.2 295);
+  --prism: linear-gradient(90deg, var(--prism-cyan), var(--prism-violet), var(--prism-magenta), var(--prism-gold), var(--prism-mint), var(--prism-cyan));
   --rainbow: linear-gradient(90deg, oklch(0.65 0.24 27), oklch(0.8 0.17 80), oklch(0.72 0.2 145), oklch(0.62 0.19 255), oklch(0.56 0.24 300), oklch(0.65 0.24 27));
   --power: oklch(0.6 0.24 27);
   --sidebar: oklch(0.984 0.003 247.858);
@@ -430,6 +439,281 @@
   }
 }
 
+@layer components {
+  /* ---------- Transcendent: prismatic tier ---------- */
+  .text-rarity-transcendent {
+    background: var(--prism);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: rainbow-shift 4s linear infinite;
+  }
+  .text-transcendent-name {
+    font-family: var(--font-display);
+    background: var(--prism);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 14px color-mix(in oklch, var(--prism-violet) 70%, transparent));
+    animation: rainbow-shift 3s linear infinite;
+  }
+  .aura-transcendent {
+    background: radial-gradient(ellipse at center, oklch(0.24 0.1 290), var(--transcendent-void) 70%);
+    overflow: hidden;
+    animation:
+      tc-box-in 900ms cubic-bezier(0.2, 1.4, 0.4, 1),
+      tc-box-glow 3s linear 900ms infinite;
+  }
+  .aura-transcendent::before {
+    content: "";
+    position: absolute;
+    inset: -60%;
+    background: conic-gradient(from 0deg, transparent, color-mix(in oklch, var(--prism-cyan) 25%, transparent), transparent, color-mix(in oklch, var(--prism-magenta) 25%, transparent), transparent, color-mix(in oklch, var(--prism-gold) 25%, transparent), transparent);
+    animation: tc-spin 9s linear infinite;
+  }
+  .aura-transcendent .text-muted-foreground {
+    color: color-mix(in oklch, var(--transcendent-ink) 80%, transparent) !important;
+  }
+  .book-card .text-rarity-transcendent,
+  section .text-rarity-transcendent {
+    filter: drop-shadow(0 0 6px color-mix(in oklch, var(--prism-violet) 40%, transparent));
+  }
+  .confetti-prism-0 { background: var(--prism-cyan); }
+  .confetti-prism-1 { background: var(--prism-magenta); }
+  .confetti-prism-2 { background: var(--prism-gold); }
+  .confetti-prism-3 { background: var(--prism-mint); }
+  .confetti-prism-4 { background: var(--transcendent-ink); }
+
+  /* ---------- Transcendent cutscene ---------- */
+  .tc-root {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    background: var(--transcendent-void);
+    color: var(--transcendent-ink);
+    animation: tc-fade-in 700ms ease-out;
+    cursor: default;
+    user-select: none;
+  }
+  .tc-stage {
+    position: absolute;
+    inset: -30px;
+    will-change: transform;
+  }
+  .tc-canvas {
+    position: absolute;
+    left: 30px;
+    top: 30px;
+    display: block;
+  }
+  .tc-vignette {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 45%, oklch(0.05 0.02 285 / 85%) 100%);
+  }
+  .tc-center {
+    position: absolute;
+    inset: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  .tc-stars {
+    display: flex;
+    gap: 1.25rem;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+  }
+  .tc-star {
+    opacity: 0;
+    transform: scale(0.2) rotate(-90deg);
+    animation: tc-star-in 600ms cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+  }
+  .tc-star-0 { color: var(--transcendent-ink); text-shadow: 0 0 18px var(--transcendent-ink); }
+  .tc-star-1 { color: var(--prism-gold); text-shadow: 0 0 22px var(--prism-gold); }
+  .tc-star-2 { color: var(--prism-magenta); text-shadow: 0 0 26px var(--prism-magenta), 0 0 50px var(--prism-cyan); }
+
+  .tc-cycle {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    animation: tc-cycle-in 120ms ease-out;
+  }
+  .tc-cycle-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+  }
+  .tc-cycle-name {
+    font-size: clamp(1.5rem, 5vw, 2.75rem);
+    font-weight: 800;
+    color: var(--transcendent-ink);
+    text-shadow: 0 0 20px currentColor;
+  }
+  .tc-cycle-common .tc-cycle-label { color: oklch(0.8 0.01 260); }
+  .tc-cycle-rare .tc-cycle-label { color: oklch(0.75 0.16 255); }
+  .tc-cycle-legendary .tc-cycle-label { color: oklch(0.75 0.2 300); }
+  .tc-cycle-mythic .tc-cycle-label { color: var(--prism-gold); }
+  .tc-cycle-secret .tc-cycle-label { color: var(--secret-glow); }
+  .tc-cycle-secret .tc-cycle-name { animation: secret-glitch 0.4s steps(1) infinite; }
+
+  .tc-scramble {
+    position: relative;
+    font-family: ui-monospace, monospace;
+    font-size: clamp(2rem, 8vw, 5rem);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: var(--transcendent-ink);
+    text-shadow: 4px 0 var(--prism-magenta), -4px 0 var(--prism-cyan);
+    animation: secret-glitch 0.3s steps(1) infinite;
+  }
+
+  .tc-flash {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--transcendent-ink);
+    animation: tc-flash 1.1s ease-out forwards;
+  }
+  .tc-reveal {
+    z-index: 1;
+    gap: 0.25rem;
+  }
+  .tc-title {
+    font-family: var(--font-display);
+    font-size: clamp(0.95rem, 2.6vw, 1.5rem);
+    font-weight: 800;
+    letter-spacing: 0.55em;
+    margin-right: -0.55em;
+  }
+  .tc-title span {
+    display: inline-block;
+    opacity: 0;
+    background: var(--prism);
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation:
+      tc-letter-in 700ms cubic-bezier(0.2, 1.2, 0.4, 1) forwards,
+      rainbow-shift 3s linear infinite;
+  }
+  .tc-name {
+    margin-top: 0.75rem;
+    max-width: 18ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 8.5vw, 6rem);
+    font-weight: 900;
+    line-height: 1.02;
+    background: var(--prism);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    animation:
+      tc-name-in 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards,
+      rainbow-shift 3.5s linear infinite;
+    filter: drop-shadow(0 0 24px color-mix(in oklch, var(--prism-violet) 80%, transparent))
+      drop-shadow(0 0 60px color-mix(in oklch, var(--prism-cyan) 45%, transparent));
+  }
+  .tc-desc {
+    margin-top: 1.25rem;
+    max-width: 34rem;
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    color: color-mix(in oklch, var(--transcendent-ink) 85%, transparent);
+    opacity: 0;
+    animation: tc-up 900ms ease-out 2.1s forwards;
+  }
+  .tc-odds {
+    margin-top: 1.5rem;
+    border: 1px solid color-mix(in oklch, var(--transcendent-ink) 35%, transparent);
+    border-radius: 9999px;
+    padding: 0.4rem 1.2rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    background: color-mix(in oklch, var(--transcendent-void) 60%, transparent);
+    box-shadow: 0 0 24px color-mix(in oklch, var(--prism-violet) 50%, transparent);
+    opacity: 0;
+    animation: tc-up 900ms ease-out 2.6s forwards;
+  }
+  .tc-continue {
+    margin-top: 2.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: color-mix(in oklch, var(--transcendent-ink) 70%, transparent);
+    animation: tc-blink 1.6s ease-in-out infinite;
+  }
+  .tc-root:has(.tc-continue) {
+    cursor: pointer;
+  }
+  .tc-skip {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+    z-index: 3;
+    border-radius: 9999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8rem;
+    color: color-mix(in oklch, var(--transcendent-ink) 60%, transparent);
+    background: color-mix(in oklch, var(--transcendent-void) 50%, transparent);
+  }
+  .tc-skip:hover {
+    color: var(--transcendent-ink);
+  }
+}
+
+@keyframes tc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tc-star-in {
+  0% { opacity: 0; transform: scale(0.2) rotate(-90deg); }
+  60% { opacity: 1; transform: scale(1.5) rotate(10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes tc-cycle-in {
+  from { opacity: 0.2; transform: scale(1.15); filter: blur(4px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes tc-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes tc-letter-in {
+  0% { opacity: 0; transform: translateY(-0.6em) scale(1.8); filter: blur(8px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes tc-name-in {
+  0% { opacity: 0; transform: scale(2.2); letter-spacing: 0.3em; filter: blur(18px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); letter-spacing: 0; filter: blur(0); }
+}
+@keyframes tc-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes tc-blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes tc-spin { to { transform: rotate(360deg); } }
+@keyframes tc-box-in {
+  0% { transform: scale(0.4); opacity: 0; filter: brightness(3); }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes tc-box-glow {
+  0%, 100% { box-shadow: 0 0 40px color-mix(in oklch, var(--prism-cyan) 60%, transparent), 0 0 90px color-mix(in oklch, var(--prism-violet) 35%, transparent); }
+  33% { box-shadow: 0 0 40px color-mix(in oklch, var(--prism-magenta) 60%, transparent), 0 0 90px color-mix(in oklch, var(--prism-gold) 35%, transparent); }
+  66% { box-shadow: 0 0 40px color-mix(in oklch, var(--prism-gold) 60%, transparent), 0 0 90px color-mix(in oklch, var(--prism-mint) 35%, transparent); }
+}
+
 @keyframes slot-pop {
   0% { transform: scale(0.92); }
   60% { transform: scale(1.06); }
@@ -492,5 +776,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen-shake, .particle, .confetti, .secret-blackout, .text-secret-glitch { animation: none; }
+  .screen-shake, .particle, .confetti, .secret-blackout, .text-secret-glitch, .tc-scramble, .aura-transcendent::before { animation: none; }
 }

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RARITY_LABEL, RARITY_WEIGHTS, type Rarity, type Superpower } from "@/lib/superpower";
 import { addToCollection, type Mode } from "@/lib/collection";
 import { spinSchedule } from "@/lib/spin";
-import { isMuted, playTick, playWin, setMuted } from "@/lib/sound";
+import { isMuted, playTick, playTranscendentSettle, playWin, setMuted } from "@/lib/sound";
+import { TranscendentCutscene } from "@/components/TranscendentCutscene";
 import { recordRoll, useAuth } from "@/lib/auth";
 
 const RARITY_CLASS: Record<Rarity, string> = {
@@ -12,6 +13,7 @@ const RARITY_CLASS: Record<Rarity, string> = {
   legendary: "text-rarity-legendary",
   mythic: "text-rarity-mythic",
   secret: "text-rarity-secret",
+  transcendent: "text-rarity-transcendent",
 };
 
 type Phase = "idle" | "spinning" | "landed";
@@ -48,6 +50,7 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
   const [confetti, setConfetti] = useState<CSSProperties[]>([]);
   const [blackout, setBlackout] = useState(false);
   const [muted, setMutedState] = useState(false);
+  const [cutscene, setCutscene] = useState<Superpower | null>(null);
   const timers = useRef<number[]>([]);
   const { user, profile, ready, setRollCount } = useAuth();
 
@@ -75,6 +78,12 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
     later(() => {
       addToCollection(mode, final.key);
       if (user) void recordRoll().then((count) => count !== null && setRollCount(count));
+      if (final.rarity === "transcendent") {
+        // The cutscene takes over; the box reveals the power when it closes.
+        setCutscene(final);
+        timers.current = [];
+        return;
+      }
       setShown(final);
       setPhase("landed");
       playWin(final.rarity);
@@ -103,12 +112,27 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
     }, elapsed + 250);
   };
 
+  const endCutscene = () => {
+    const final = cutscene;
+    setCutscene(null);
+    if (!final) return;
+    setShown(final);
+    setPhase("landed");
+    playTranscendentSettle();
+    setShake(true);
+    setConfetti(makeConfetti());
+    later(() => setShake(false), 600);
+    later(() => setConfetti([]), 2400);
+  };
+
   const landed = phase === "landed" && shown ? shown : null;
   const nameClass =
     landed?.rarity === "mythic"
       ? "text-mythic-rainbow"
       : landed?.rarity === "secret"
         ? "text-secret-glitch"
+        : landed?.rarity === "transcendent"
+          ? "text-transcendent-name"
         : shown
           ? RARITY_CLASS[shown.rarity]
           : "";
@@ -192,10 +216,25 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
 
       {blackout && <div className="secret-blackout" aria-hidden />}
 
+      {cutscene && (
+        <TranscendentCutscene
+          power={cutscene}
+          mode={mode}
+          odds={`1 in ${Math.round(100 / RARITY_WEIGHTS.transcendent).toLocaleString("en-US")}`}
+          onDone={endCutscene}
+        />
+      )}
+
       {confetti.length > 0 && (
         <div className="confetti-layer" aria-hidden>
           {confetti.map((style, i) => (
-            <span key={i} className={`confetti ${landed?.rarity === "secret" ? `confetti-secret-${i % 2}` : `confetti-${i % 5}`}`} style={style} />
+            <span key={i} className={`confetti ${
+                landed?.rarity === "secret"
+                  ? `confetti-secret-${i % 2}`
+                  : landed?.rarity === "transcendent"
+                    ? `confetti-prism-${i % 5}`
+                    : `confetti-${i % 5}`
+              }`} style={style} />
           ))}
         </div>
       )}

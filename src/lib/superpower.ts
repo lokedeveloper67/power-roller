@@ -1,11 +1,12 @@
-export type Rarity = "common" | "rare" | "legendary" | "mythic" | "secret";
+export type Rarity = "common" | "rare" | "legendary" | "mythic" | "secret" | "transcendent";
 
 export const RARITY_WEIGHTS: Record<Rarity, number> = {
-  common: 59.5,
+  common: 59.45,
   rare: 28,
   legendary: 10,
   mythic: 2,
   secret: 0.5,
+  transcendent: 0.05,
 };
 
 export const RARITY_LABEL: Record<Rarity, string> = {
@@ -14,6 +15,7 @@ export const RARITY_LABEL: Record<Rarity, string> = {
   legendary: "Epic",
   mythic: "Mythic",
   secret: "Secret",
+  transcendent: "Transcendent",
 };
 
 export interface Superpower {
@@ -161,6 +163,14 @@ const POOLS: Record<Rarity, Pool> = {
       ["Error 404", "You can't be found by anyone or anything, ever."],
     ],
   },
+  transcendent: {
+    adjectives: ["Transcendent", "Absolute", "Ascended", "Eternal"],
+    powers: [
+      ["Omnipotence", "You can do literally anything. Every power, everywhere, forever."],
+      ["The Final Roll", "You are the one who rolls the dice for the entire universe."],
+      ["Beyond Existence", "You exist outside of time, space and every story ever told."],
+    ],
+  },
 };
 
 const pick = <T,>(arr: T[], rand: () => number): T => arr[Math.floor(rand() * arr.length)] as T;
@@ -189,4 +199,5 @@ export const RANDOM_BASE_POWERS: Record<Rarity, [name: string, effect: string][]
   legendary: POOLS.legendary.powers,
   mythic: POOLS.mythic.powers,
   secret: POOLS.secret.powers,
+  transcendent: POOLS.transcendent.powers,
 };
