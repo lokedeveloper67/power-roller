@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookRouteImport } from './routes/book'
+import { Route as GearsRouteImport } from './routes/gears'
 import { Route as JjkRouteImport } from './routes/jjk'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as MhaRouteImport } from './routes/mha'
@@ -32,6 +33,11 @@ const AuthRoute = AuthRouteImport.update({
 const BookRoute = BookRouteImport.update({
   id: '/book',
   path: '/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GearsRoute = GearsRouteImport.update({
+  id: '/gears',
+  path: '/gears',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JjkRoute = JjkRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
+  '/gears': typeof GearsRoute
   '/jjk': typeof JjkRoute
   '/leaderboard': typeof LeaderboardRoute
   '/mha': typeof MhaRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
+  '/gears': typeof GearsRoute
   '/jjk': typeof JjkRoute
   '/leaderboard': typeof LeaderboardRoute
   '/mha': typeof MhaRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
+  '/gears': typeof GearsRoute
   '/jjk': typeof JjkRoute
   '/leaderboard': typeof LeaderboardRoute
   '/mha': typeof MhaRoute
@@ -105,6 +114,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/book'
+    | '/gears'
     | '/jjk'
     | '/leaderboard'
     | '/mha'
@@ -116,6 +126,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/book'
+    | '/gears'
     | '/jjk'
     | '/leaderboard'
     | '/mha'
@@ -127,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/book'
+    | '/gears'
     | '/jjk'
     | '/leaderboard'
     | '/mha'
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   BookRoute: typeof BookRoute
+  GearsRoute: typeof GearsRoute
   JjkRoute: typeof JjkRoute
   LeaderboardRoute: typeof LeaderboardRoute
   MhaRoute: typeof MhaRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/book'
       fullPath: '/book'
       preLoaderRoute: typeof BookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gears': {
+      id: '/gears'
+      path: '/gears'
+      fullPath: '/gears'
+      preLoaderRoute: typeof GearsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jjk': {
@@ -219,6 +239,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   BookRoute: BookRoute,
+  GearsRoute: GearsRoute,
   JjkRoute: JjkRoute,
   LeaderboardRoute: LeaderboardRoute,
   MhaRoute: MhaRoute,

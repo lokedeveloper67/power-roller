@@ -175,18 +175,41 @@ const POOLS: Record<Rarity, Pool> = {
 
 const pick = <T,>(arr: T[], rand: () => number): T => arr[Math.floor(rand() * arr.length)] as T;
 
-export function rollRarity(rand: () => number = Math.random): Rarity {
-  const total = Object.values(RARITY_WEIGHTS).reduce((a, b) => a + b, 0);
+/** Normalized drop percentages (summing to 100) after applying a luck multiplier to Rare+ tiers. */
+export function getEffectiveWeights(luckMultiplier = 1): Record<Rarity, number> {
+  const mult = Math.max(1, luckMultiplier);
+  const raw: Record<Rarity, number> = {
+    common: RARITY_WEIGHTS.common,
+    rare: RARITY_WEIGHTS.rare * mult,
+    legendary: RARITY_WEIGHTS.legendary * mult,
+    mythic: RARITY_WEIGHTS.mythic * mult,
+    secret: RARITY_WEIGHTS.secret * mult,
+    transcendent: RARITY_WEIGHTS.transcendent * mult,
+  };
+  const total = Object.values(raw).reduce((a, b) => a + b, 0);
+  return {
+    common: (raw.common / total) * 100,
+    rare: (raw.rare / total) * 100,
+    legendary: (raw.legendary / total) * 100,
+    mythic: (raw.mythic / total) * 100,
+    secret: (raw.secret / total) * 100,
+    transcendent: (raw.transcendent / total) * 100,
+  };
+}
+
+export function rollRarity(rand: () => number = Math.random, luckMultiplier = 1): Rarity {
+  const weights = luckMultiplier > 1 ? getEffectiveWeights(luckMultiplier) : RARITY_WEIGHTS;
+  const total = Object.values(weights).reduce((a, b) => a + b, 0);
   let roll = rand() * total;
-  for (const [rarity, weight] of Object.entries(RARITY_WEIGHTS) as [Rarity, number][]) {
+  for (const [rarity, weight] of Object.entries(weights) as [Rarity, number][]) {
     if (roll < weight) return rarity;
     roll -= weight;
   }
   return "common";
 }
 
-export function generateSuperpower(rand: () => number = Math.random): Superpower {
-  const rarity = rollRarity(rand);
+export function generateSuperpower(rand: () => number = Math.random, luckMultiplier = 1): Superpower {
+  const rarity = rollRarity(rand, luckMultiplier);
   const pool = POOLS[rarity];
   const [noun, effect] = pick(pool.powers, rand);
   return { rarity, name: `${pick(pool.adjectives, rand)} ${noun}`, description: effect, key: noun };

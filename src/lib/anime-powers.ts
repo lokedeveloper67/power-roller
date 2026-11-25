@@ -370,8 +370,8 @@ export const ONE_PIECE_POWERS: PowerList = {
 };
 
 export function makeListGenerator(list: PowerList) {
-  return (rand: () => number = Math.random): Superpower => {
-    const rarity = rollRarity(rand);
+  return (rand: () => number = Math.random, luckMultiplier = 1): Superpower => {
+    const rarity = rollRarity(rand, luckMultiplier);
     const pool = list[rarity];
     const [name, description] = pool[Math.floor(rand() * pool.length)] ?? ["", ""];
     return { rarity, name, description, key: name };

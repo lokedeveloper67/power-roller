@@ -13,5 +13,5 @@ export const Route = createFileRoute("/random")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PowerRoller generate={() => generateSuperpower()} mode="random" label="Random Powers" />,
+  component: () => <PowerRoller generate={(luck) => generateSuperpower(Math.random, luck)} mode="random" label="Random Powers" />,
 });

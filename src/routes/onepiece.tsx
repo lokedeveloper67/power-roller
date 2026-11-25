@@ -14,5 +14,5 @@ export const Route = createFileRoute("/onepiece")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => <PowerRoller generate={() => gen()} mode="onepiece" label="One Piece" />,
+  component: () => <PowerRoller generate={(luck) => gen(Math.random, luck)} mode="onepiece" label="One Piece" />,
 });

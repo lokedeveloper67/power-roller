@@ -51,6 +51,9 @@ function Menu() {
         <Link to="/book" className="menu-button menu-button-book">
           📖 Book
         </Link>
+        <Link to="/gears" className="menu-button menu-button-board">
+          ⚙️ Gears
+        </Link>
         <Link to="/leaderboard" className="menu-button menu-button-board">
           🏆 Leaderboard
         </Link>

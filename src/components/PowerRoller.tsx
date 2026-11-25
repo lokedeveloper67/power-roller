@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { RARITY_LABEL, RARITY_WEIGHTS, type Rarity, type Superpower } from "@/lib/superpower";
 import { addToCollection, type Mode } from "@/lib/collection";
+import { addRolledPower, formatLuckBonus, getEquippedGear, type Gear } from "@/lib/gears";
 import { spinSchedule } from "@/lib/spin";
 import { isMuted, playTick, playTranscendentSettle, playWin, setMuted } from "@/lib/sound";
 import { TranscendentCutscene } from "@/components/TranscendentCutscene";
@@ -42,7 +43,15 @@ function makeConfetti() {
   });
 }
 
-export function PowerRoller({ generate, label, mode }: { generate: () => Superpower; label: string; mode: Mode }) {
+export function PowerRoller({
+  generate,
+  label,
+  mode,
+}: {
+  generate: (luckMultiplier?: number) => Superpower;
+  label: string;
+  mode: Mode;
+}) {
   const [shown, setShown] = useState<Superpower | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [shake, setShake] = useState(false);
@@ -51,10 +60,14 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
   const [blackout, setBlackout] = useState(false);
   const [muted, setMutedState] = useState(false);
   const [cutscene, setCutscene] = useState<Superpower | null>(null);
+  const [gear, setGear] = useState<Gear | null>(null);
   const timers = useRef<number[]>([]);
   const { user, profile, ready, setRollCount } = useAuth();
 
-  useEffect(() => setMutedState(isMuted()), []);
+  useEffect(() => {
+    setMutedState(isMuted());
+    setGear(getEquippedGear());
+  }, []);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
 
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
@@ -65,18 +78,21 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
     setConfetti([]);
     setParticles([]);
     setBlackout(false);
-    const final = generate();
-    const delays = spinSchedule();
+    const luck = gear?.luckMultiplier ?? 1;
+    const speed = gear?.speedBonus ?? 0;
+    const final = generate(luck);
+    const delays = spinSchedule(Math.round(2600 * (1 - speed)));
     let elapsed = 0;
     delays.forEach((delay, i) => {
       elapsed += delay;
       later(() => {
-        setShown(generate());
+        setShown(generate(luck));
         playTick(i / delays.length);
       }, elapsed);
     });
     later(() => {
       addToCollection(mode, final.key);
+      addRolledPower(final.rarity);
       if (user) void recordRoll().then((count) => count !== null && setRollCount(count));
       if (final.rarity === "transcendent") {
         // The cutscene takes over; the box reveals the power when it closes.
@@ -144,7 +160,15 @@ export function PowerRoller({ generate, label, mode }: { generate: () => Superpo
       <Link to="/" className="absolute left-6 top-6 text-sm text-muted-foreground hover:text-foreground">
         ← Menu
       </Link>
-      <p className="absolute top-6 text-xs uppercase tracking-[0.3em] text-muted-foreground">{label}</p>
+      <div className="absolute top-6 flex flex-col items-center gap-1">
+        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">{label}</p>
+        {gear && (
+          <Link to="/gears" className="text-xs text-muted-foreground hover:text-foreground">
+            ⚙️ {gear.name} ({formatLuckBonus(gear.luckMultiplier)}
+            {gear.speedBonus > 0 ? ` · ${Math.round(gear.speedBonus * 100)}% faster` : ""})
+          </Link>
+        )}
+      </div>
       <button
         type="button"
         className="sound-toggle"
